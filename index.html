@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>breakfast</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #ffedd5 100%);
+      color: #292524;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .hidden { display: none !important; }
+    .header { max-width: 960px; margin: 0 auto 14px auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 28px; font-weight: 900; color: #ea580c; }
+    .sync-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #fef3c7; color: #92400e; }
+    .sync-ok { background: #d1fae5; color: #065f46; }
+    .sync-err { background: #ffe4e6; color: #be123c; }
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(217, 119, 6, 0.12);
+      border: 1px solid #fde68a;
+    }
+    .auth-wrap { max-width: 400px; margin: 12px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1;
+      padding: 11px;
+      border: 2px solid #e7e5e4;
+      border-radius: 12px;
+      background: #fafaf9;
+      font-size: 15px;
+      font-weight: 700;
+      color: #78716c;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #d97706;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #57534e; margin-bottom: 5px; }
+    .input {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #d6d3d1;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-main:hover { background: #c2410c; }
+    .btn-main:disabled { background: #fdba74; cursor: not-allowed; }
+    .err { color: #e11d48; font-size: 13px; font-weight: 700; margin: 8px 0; }
+
+    .layout { max-width: 960px; margin: 0 auto; display: flex; gap: 18px; flex-wrap: wrap; }
+    .sidebar { width: 160px; display: flex; flex-direction: column; gap: 8px; }
+    @media (max-width: 640px) {
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { flex: 1; text-align: center; }
+    }
+    .nav-btn {
+      border: none;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #57534e;
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: #ea580c; color: #ffffff; }
+    .main { flex: 1; min-width: 280px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #fef3c7; color: #92400e; }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-accepted { background: #d1fae5; color: #065f46; }
+    .badge-rejected { background: #ffe4e6; color: #be123c; }
+    .dual-box { display: flex; border: 1.5px solid #d6d3d1; border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+    .dual-left { flex: 1; padding: 10px 12px; border-right: 1.5px solid #d6d3d1; }
+    .dual-right { width: 130px; padding: 10px 12px; background: #fafaf9; }
+    .dual-label { font-size: 11px; font-weight: 700; color: #78716c; display: block; margin-bottom: 4px; }
+    .dual-input { width: 100%; border: none; outline: none; font-size: 14px; font-weight: 700; background: transparent; }
+    .btn-sm { border: none; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: #fafaf9; border: 1px solid #e7e5e4; margin-bottom: 8px; font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .auction-card { padding: 16px; border-radius: 14px; border: 1.5px solid #e7e5e4; background: #fff; cursor: pointer; }
+    .menu-card {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid #fde68a;
+      background: #fffbeb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .menu-title { font-size: 16px; font-weight: 900; color: #292524; }
+    .menu-note { font-size: 12px; color: #78716c; margin-top: 2px; }
+    .menu-price { font-size: 20px; font-weight: 900; color: #ea580c; }
+    .rule-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a; margin-bottom: 10px; font-size: 14px; }
+    .rule-num { width: 24px; height: 24px; border-radius: 50%; background: #f59e0b; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="brand">breakfast</span>
+    <span id="sync-badge" class="sync-status">雲端連線中...</span>
+  </div>
+
+  <!-- 登入 / 註冊區 -->
+  <div id="auth-screen" class="auth-wrap">
+    <div class="card">
+      <div style="text-align:center;font-size:24px;font-weight:900;color:#ea580c;margin-bottom:4px;">breakfast</div>
+      <div id="auth-sub" style="text-align:center;font-size:13px;color:#78716c;margin-bottom:16px;">請登入或註冊新帳號</div>
+
+      <div class="tabs">
+        <button type="button" id="btn-tab-login" class="tab-btn active">登入</button>
+        <button type="button" id="btn-tab-register" class="tab-btn">註冊</button>
+      </div>
+
+      <div class="field">
+        <label>使用者名稱</label>
+        <input type="text" id="inp-user" class="input" placeholder="輸入使用者名稱" />
+      </div>
+      <div class="field">
+        <label>密碼</label>
+        <input type="password" id="inp-pass" class="input" placeholder="輸入密碼" />
+      </div>
+
+      <div id="auth-err" class="err hidden"></div>
+
+      <button type="button" id="btn-auth-go" class="btn-main">登入</button>
+    </div>
+  </div>
+
+  <!-- 主畫面 -->
+  <div id="app-main" class="layout hidden">
+    <aside class="sidebar">
+      <button type="button" id="nav-order" class="nav-btn active">訂單</button>
+      <button type="button" id="nav-menu" class="nav-btn">菜單</button>
+      <button type="button" id="nav-cart" class="nav-btn">購物車</button>
+      <button type="button" id="nav-auction" class="nav-btn">競標</button>
+      <button type="button" id="nav-rules" class="nav-btn">規範</button>
+    </aside>
+
+    <main class="main">
+      <!-- 訂單頁 -->
+      <section id="sec-order">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="row-between">
+            <h2 style="font-size:18px;">建立訂單</h2>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="badge-user" class="badge"></span>
+              <button type="button" id="btn-logout" class="btn-sm" style="background:#f5f5f4;color:#57534e;">登出</button>
+            </div>
+          </div>
+
+          <div class="dual-box">
+            <div class="dual-left">
+              <span class="dual-label">訂單</span>
+              <input type="text" id="inp-order-text" class="dual-input" placeholder="輸入餐點內容..." />
+            </div>
+            <div class="dual-right">
+              <span class="dual-label">標價</span>
+              <input type="text" id="inp-order-price" class="dual-input" style="color:#b45309;" placeholder="僅限數字" />
+            </div>
+          </div>
+
+          <div class="row-between" style="margin-bottom:0;">
+            <button type="button" id="btn-open-admin" class="btn-sm" style="background:transparent;color:#78716c;">管理員後台</button>
+            <button type="button" id="btn-send-order" class="btn-main" style="width:auto;padding:10px 26px;margin:0;">送出</button>
+          </div>
+        </div>
+
+        <!-- 管理員密碼 -->
+        <div id="box-admin-pw" class="card hidden" style="max-width:300px;margin:0 auto 16px auto;text-align:center;">
+          <h3 style="font-size:15px;margin-bottom:6px;">管理員驗證</h3>
+          <p style="font-size:12px;color:#78716c;margin-bottom:10px;">請輸入 6 位數密碼</p>
+          <input type="password" id="inp-admin-pw" class="input" maxlength="6" style="text-align:center;letter-spacing:5px;font-weight:700;margin-bottom:10px;" placeholder="••••••" />
+          <div id="err-admin-pw" class="err hidden">密碼錯誤</div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btn-cancel-pw" class="btn-sm" style="flex:1;background:#f5f5f4;">取消</button>
+            <button type="button" id="btn-confirm-pw" class="btn-sm" style="flex:1;background:#ea580c;color:#fff;">確認</button>
+          </div>
+        </div>
+
+        <!-- 管理員後台 -->
+        <div id="box-admin-panel" class="card hidden" style="border:2px solid #f59e0b;">
+          <div class="row-between" style="border-bottom:1px solid #f5f5f4;padding-bottom:10px;">
+            <h3 style="font-size:16px;">管理員後台</h3>
+            <button type="button" id="btn-close-admin" class="btn-sm" style="background:#f5f5f4;">關閉後台</button>
+          </div>
+
+          <h4 style="font-size:13px;color:#57534e;margin-bottom:8px;">已送出訂單</h4>
+          <div id="list-admin-orders" style="margin-bottom:18px;"></div>
+
+          <div style="border-top:1px solid #f5f5f4;padding-top:14px;">
+            <h4 style="font-size:13px;color:#57534e;margin-bottom:8px;">競標商品管理</h4>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="inp-new-item" class="input" placeholder="輸入競標商品名稱..." />
+              <button type="button" id="btn-add-item" class="btn-sm" style="background:#292524;color:#fff;white-space:nowrap;">放置商品</button>
+            </div>
+            <div id="list-admin-items"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 菜單頁 -->
+      <section id="sec-menu" class="hidden">
+        <div class="card">
+          <div class="row-between">
+            <h2 style="font-size:18px;">菜單</h2>
+            <span class="badge">點擊可直接帶入訂單</span>
+          </div>
+          <div id="grid-menu" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- 購物車頁 -->
+      <section id="sec-cart" class="hidden">
+        <div class="card">
+          <div class="row-between">
+            <h2 style="font-size:18px;">購物車</h2>
+            <span id="cart-count-badge" class="badge">共 0 筆商品</span>
+          </div>
+          <div id="list-user-cart"></div>
+        </div>
+      </section>
+
+      <!-- 競標頁 -->
+      <section id="sec-auction" class="hidden">
+        <div id="view-auction-list" class="card">
+          <h2 style="font-size:18px;margin-bottom:14px;">競標商品</h2>
+          <div id="grid-auctions" class="grid-2"></div>
+        </div>
+
+        <div id="view-auction-detail" class="card hidden">
+          <div class="row-between" style="border-bottom:1px solid #f5f5f4;padding-bottom:10px;">
+            <button type="button" id="btn-back-list" class="btn-sm" style="background:#f5f5f4;">← 返回列表</button>
+            <span id="det-status" class="badge"></span>
+          </div>
+
+          <div style="background:#fffbeb;padding:14px;border-radius:12px;border:1px solid #fde68a;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:11px;color:#b45309;font-weight:700;">競標商品</div>
+              <div id="det-title" style="font-size:17px;font-weight:900;"></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:#b45309;font-weight:700;">目前最高價</div>
+              <div id="det-high" style="font-size:20px;font-weight:900;color:#ea580c;">$0</div>
+            </div>
+          </div>
+
+          <div id="row-bid-form" style="display:flex;gap:8px;margin-bottom:14px;">
+            <input type="text" id="inp-bid-price" class="input" placeholder="輸入開價（僅限數字）" />
+            <button type="button" id="btn-place-bid" class="btn-main" style="width:auto;white-space:nowrap;margin:0;">開價</button>
+          </div>
+
+          <div id="msg-bid-stopped" class="hidden" style="padding:10px;background:#f5f5f4;border-radius:10px;text-align:center;font-size:13px;font-weight:700;color:#78716c;margin-bottom:14px;">
+            已停止競標，最終最高價為 <span id="det-final-high" style="color:#ea580c;"></span>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:#a8a29e;margin-bottom:8px;">所有出價紀錄</div>
+          <div id="list-det-bids"></div>
+        </div>
+      </section>
+
+      <!-- 規範頁 -->
+      <section id="sec-rules" class="hidden">
+        <div class="card">
+          <h2 style="font-size:18px;margin-bottom:14px;">規範</h2>
+          <div class="rule-item">
+            <div class="rule-num">1</div>
+            <div>餐點在G7blue班每天七點五十到八點自取</div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-num">2</div>
+            <div>會員可以每單打九折 並且送到教室</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      // 固定菜單內容
+      var MENU_ITEMS = [
+        { name: '薯條', price: 50, note: '' },
+        { name: '卡拉雞腿堡', price: 100, note: '' },
+        { name: '我', price: 40, note: '' },
+        { name: '蛋餅', price: 60, note: '一律 60' }
+      ];
+
+      // 你的 Firebase 資料庫候選網址（程式會自動偵測正確的地區）
+      var DB_CANDIDATES = [
+        'https://breakfast-47ad3-default-rtdb.firebaseio.com',
+        'https://breakfast-47ad3-default-rtdb.asia-southeast1.firebasedatabase.app',
+        'https://breakfast-47ad3-default-rtdb.europe-west1.firebasedatabase.app'
+      ];
+      var ACTIVE_DB_URL = null;
+
+      var SESSION_KEY = 'BREAKFAST_CLOUD_CUR_USER';
+      var LOCAL_BACKUP_KEY = 'BREAKFAST_CLOUD_BACKUP_V1';
+
+      var db = {
+        users: {},
+        orders: [],
+        auctions: []
+      };
+      var curUser = null;
+      var syncBadge = document.getElementById('sync-badge');
+
+      function setSyncStatus(text, type) {
+        syncBadge.textContent = text;
+        syncBadge.className = 'sync-status' + (type === 'ok' ? ' sync-ok' : (type === 'err' ? ' sync-err' : ''));
+      }
+
+      function normalizeDb(parsed) {
+        return {
+          users: (parsed && parsed.users && typeof parsed.users === 'object') ? parsed.users : {},
+          orders: (parsed && Array.isArray(parsed.orders)) ? parsed.orders : [],
+          auctions: (parsed && Array.isArray(parsed.auctions)) ? parsed.auctions : []
+        };
+      }
+
+      async function detectAndLoadDb() {
+        setSyncStatus('雲端同步中...', '');
+        try {
+          var backup = localStorage.getItem(LOCAL_BACKUP_KEY);
+          if (backup) db = normalizeDb(JSON.parse(backup));
+          var savedUser = localStorage.getItem(SESSION_KEY);
+          if (savedUser) curUser = savedUser;
+        } catch (e) {}
+
+        for (var i = 0; i < DB_CANDIDATES.length; i++) {
+          var url = DB_CANDIDATES[i];
+          try {
+            var res = await fetch(url + '/breakfast_db.json?t=' + Date.now());
+            if (res.ok) {
+              ACTIVE_DB_URL = url;
+              var data = await res.json();
+              if (data) {
+                db = normalizeDb(data);
+                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(db));
+              }
+              setSyncStatus('已與雲端同步', 'ok');
+              refreshUI();
+              return true;
+            }
+          } catch (e) {}
+        }
+        setSyncStatus('離線模式（請確認規則為 true）', 'err');
+        refreshUI();
+        return false;
+      }
+
+      async function pullFromCloud() {
+        if (!ACTIVE_DB_URL) return await detectAndLoadDb();
+        try {
+          var res = await fetch(ACTIVE_DB_URL + '/breakfast_db.json?t=' + Date.now());
+          if (res.ok) {
+            var data = await res.json();
+            if (data) {
+              db = normalizeDb(data);
+              localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(db));
+            }
+            setSyncStatus('已與雲端同步', 'ok');
+            refreshUI();
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      async function saveDb() {
+        try {
+          localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(db));
+        } catch (e) {}
+        if (!ACTIVE_DB_URL) {
+          setSyncStatus('未連線至雲端', 'err');
+          return;
+        }
+        setSyncStatus('儲存至雲端...', '');
+        try {
+          var res = await fetch(ACTIVE_DB_URL + '/breakfast_db.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(db)
+          });
+          if (res.ok) {
+            setSyncStatus('已與雲端同步', 'ok');
+          } else {
+            setSyncStatus('雲端寫入失敗', 'err');
+          }
+        } catch (e) {
+          setSyncStatus('雲端連線失敗', 'err');
+        }
+      }
+
+      function saveCurUser(u) {
+        curUser = u;
+        try {
+          if (u) localStorage.setItem(SESSION_KEY, u);
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+      }
+
+      var authMode = 'login';
+      var curAuctionId = null;
+
+      function onlyNum(s) {
+        return String(s).replace(/[０-９]/g, function(c) {
+          return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+        }).replace(/\D/g, '');
+      }
+
+      function nowStr() {
+        var d = new Date();
+        var p = function(n) { return n < 10 ? '0' + n : n; };
+        return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function getStatusInfo(status) {
+        if (status === 'accepted') return { label: '已接受', cls: 'badge badge-accepted' };
+        if (status === 'rejected') return { label: '已駁回', cls: 'badge badge-rejected' };
+        return { label: '審核中', cls: 'badge badge-pending' };
+      }
+
+      function refreshUI() {
+        if (curUser) {
+          renderOrders();
+          renderCart();
+          renderAuctions();
+          renderAdminItems();
+          renderMenu();
+          if (curAuctionId) openDetail(curAuctionId);
+        }
+      }
+
+      var btnTabReg = document.getElementById('btn-tab-register');
+      var btnTabLog = document.getElementById('btn-tab-login');
+      var btnAuthGo = document.getElementById('btn-auth-go');
+      var authSub = document.getElementById('auth-sub');
+      var authErr = document.getElementById('auth-err');
+
+      function switchAuth(m) {
+        authMode = m;
+        authErr.classList.add('hidden');
+        if (m === 'register') {
+          btnTabReg.className = 'tab-btn active';
+          btnTabLog.className = 'tab-btn';
+          authSub.textContent = '建立新的使用者名稱與密碼';
+          btnAuthGo.textContent = '註冊並進入';
+        } else {
+          btnTabLog.className = 'tab-btn active';
+          btnTabReg.className = 'tab-btn';
+          authSub.textContent = '請輸入使用者名稱與密碼登入';
+          btnAuthGo.textContent = '登入';
+        }
+      }
+
+      btnTabReg.addEventListener('click', function() { switchAuth('register'); });
+      btnTabLog.addEventListener('click', function() { switchAuth('login'); });
+
+      function enterMain(u) {
+        saveCurUser(u);
+        document.getElementById('badge-user').textContent = '使用者：' + u;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-main').classList.remove('hidden');
+        refreshUI();
+      }
+
+      btnAuthGo.addEventListener('click', async function() {
+        var u = document.getElementById('inp-user').value.trim();
+        var p = document.getElementById('inp-pass').value;
+        if (!u || !p) {
+          authErr.textContent = '請輸入使用者名稱與密碼';
+          authErr.classList.remove('hidden');
+          return;
+        }
+
+        btnAuthGo.disabled = true;
+        authErr.classList.add('hidden');
+        await pullFromCloud();
+        btnAuthGo.disabled = false;
+
+        if (authMode === 'register') {
+          if (db.users[u] !== undefined) {
+            authErr.textContent = '此名稱已被註冊，請切換至「登入」或換一個名稱';
+            authErr.classList.remove('hidden');
+            return;
+          }
+          db.users[u] = p;
+          await saveDb();
+          enterMain(u);
+        } else {
+          if (db.users[u] === undefined || db.users[u] !== p) {
+            authErr.textContent = '使用者名稱或密碼錯誤（若尚未註冊請先點「註冊」）';
+            authErr.classList.remove('hidden');
+            return;
+          }
+          enterMain(u);
+        }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', function() {
+        saveCurUser(null);
+        document.getElementById('inp-pass').value = '';
+        document.getElementById('box-admin-panel').classList.add('hidden');
+        document.getElementById('box-admin-pw').classList.add('hidden');
+        document.getElementById('app-main').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        switchAuth('login');
+      });
+
+      detectAndLoadDb().then(function() {
+        if (curUser && db.users[curUser] !== undefined) {
+          enterMain(curUser);
+        }
+      });
+
+      setInterval(function() {
+        if (ACTIVE_DB_URL && curUser) {
+          pullFromCloud();
+        }
+      }, 10000);
+
+      // 頁面切換
+      var navBtns = [
+        { id: 'nav-order', sec: 'sec-order' },
+        { id: 'nav-menu', sec: 'sec-menu' },
+        { id: 'nav-cart', sec: 'sec-cart' },
+        { id: 'nav-auction', sec: 'sec-auction' },
+        { id: 'nav-rules', sec: 'sec-rules' }
+      ];
+
+      function switchPage(secId) {
+        navBtns.forEach(function(x) {
+          document.getElementById(x.id).classList.toggle('active', x.sec === secId);
+          document.getElementById(x.sec).classList.toggle('hidden', x.sec !== secId);
+        });
+        if (secId === 'sec-menu') renderMenu();
+        if (secId === 'sec-cart') renderCart();
+        if (secId === 'sec-auction') showList();
+      }
+
+      navBtns.forEach(function(item) {
+        document.getElementById(item.id).addEventListener('click', function() {
+          switchPage(item.sec);
+        });
+      });
+
+      // 渲染菜單（可一鍵帶入訂單）
+      function renderMenu() {
+        var grid = document.getElementById('grid-menu');
+        grid.innerHTML = '';
+        MENU_ITEMS.forEach(function(m) {
+          var card = document.createElement('div');
+          card.className = 'menu-card';
+
+          var top = document.createElement('div');
+          top.innerHTML = '<div class="menu-title">' + esc(m.name) + '</div>' +
+            (m.note ? '<div class="menu-note">' + esc(m.note) + '</div>' : '');
+
+          var bottom = document.createElement('div');
+          bottom.style.display = 'flex';
+          bottom.style.justifyContent = 'space-between';
+          bottom.style.alignItems = 'center';
+
+          var price = document.createElement('div');
+          price.className = 'menu-price';
+          price.textContent = '$' + m.price;
+
+          var btnPick = document.createElement('button');
+          btnPick.type = 'button';
+          btnPick.className = 'btn-sm';
+          btnPick.style.background = '#ea580c';
+          btnPick.style.color = '#fff';
+          btnPick.textContent = '點這份';
+          btnPick.addEventListener('click', function() {
+            document.getElementById('inp-order-text').value = m.name;
+            document.getElementById('inp-order-price').value = String(m.price);
+            switchPage('sec-order');
+            document.getElementById('inp-order-text').focus();
+          });
+
+          bottom.appendChild(price);
+          bottom.appendChild(btnPick);
+          card.appendChild(top);
+          card.appendChild(bottom);
+          grid.appendChild(card);
+        });
+      }
+
+      // 訂單送出
+      var inpPrice = document.getElementById('inp-order-price');
+      inpPrice.addEventListener('input', function() { inpPrice.value = onlyNum(inpPrice.value); });
+
+      document.getElementById('btn-send-order').addEventListener('click', async function() {
+        var t = document.getElementById('inp-order-text').value.trim();
+        var pr = onlyNum(inpPrice.value);
+        if (!t || !pr) return;
+
+        await pullFromCloud();
+        db.orders.unshift({
+          id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+          user: curUser,
+          text: t + ' - $' + pr,
+          time: nowStr(),
+          status: 'pending'
+        });
+        await saveDb();
+
+        document.getElementById('inp-order-text').value = '';
+        inpPrice.value = '';
+        renderOrders();
+        renderCart();
+      });
+
+      // 管理員訂單渲染
+      function renderOrders() {
+        var box = document.getElementById('list-admin-orders');
+        if (!db.orders.length) {
+          box.innerHTML = '<div style="font-size:12px;color:#a8a29e;text-align:center;padding:8px;">尚無訂單</div>';
+          return;
+        }
+        box.innerHTML = '';
+        db.orders.forEach(function(o) {
+          var st = getStatusInfo(o.status);
+          var row = document.createElement('div');
+          row.className = 'list-item';
+
+          var left = document.createElement('div');
+          left.innerHTML =
+            '<div><span class="badge" style="margin-right:6px;">' + esc(o.user) + '</span><b>' + esc(o.text) + '</b></div>' +
+            '<div style="color:#a8a29e;font-size:11px;margin-top:4px;">傳送時間：' + esc(o.time) + '</div>';
+
+          var right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.alignItems = 'center';
+          right.style.gap = '6px';
+
+          var statusBadge = document.createElement('span');
+          statusBadge.className = st.cls;
+          statusBadge.textContent = st.label;
+          right.appendChild(statusBadge);
+
+          var btnAccept = document.createElement('button');
+          btnAccept.type = 'button';
+          btnAccept.className = 'btn-sm';
+          btnAccept.style.background = '#10b981';
+          btnAccept.style.color = '#fff';
+          btnAccept.textContent = '接受';
+          btnAccept.addEventListener('click', async function() {
+            o.status = 'accepted';
+            await saveDb();
+            renderOrders();
+            renderCart();
+          });
+
+          var btnReject = document.createElement('button');
+          btnReject.type = 'button';
+          btnReject.className = 'btn-sm';
+          btnReject.style.background = '#f43f5e';
+          btnReject.style.color = '#fff';
+          btnReject.textContent = '駁回';
+          btnReject.addEventListener('click', async function() {
+            o.status = 'rejected';
+            await saveDb();
+            renderOrders();
+            renderCart();
+          });
+
+          right.appendChild(btnAccept);
+          right.appendChild(btnReject);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          box.appendChild(row);
+        });
+      }
+
+      // 使用者購物車渲染
+      function renderCart() {
+        var box = document.getElementById('list-user-cart');
+        var countBadge = document.getElementById('cart-count-badge');
+        var myOrders = db.orders.filter(function(o) { return o.user === curUser; });
+        countBadge.textContent = '共 ' + myOrders.length + ' 筆商品';
+
+        if (!myOrders.length) {
+          box.innerHTML = '<div style="font-size:13px;color:#a8a29e;text-align:center;padding:20px;">購物車目前沒有商品</div>';
+          return;
+        }
+
+        box.innerHTML = myOrders.map(function(o) {
+          var st = getStatusInfo(o.status);
+          return '<div class="list-item">' +
+            '<div>' +
+              '<b>' + esc(o.text) + '</b>' +
+              '<div style="color:#a8a29e;font-size:11px;margin-top:4px;">傳送時間：' + esc(o.time) + '</div>' +
+            '</div>' +
+            '<span class="' + st.cls + '">' + st.label + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      // 管理員驗證
+      var inpAdminPw = document.getElementById('inp-admin-pw');
+      inpAdminPw.addEventListener('input', function() { inpAdminPw.value = onlyNum(inpAdminPw.value); });
+
+      document.getElementById('btn-open-admin').addEventListener('click', function() {
+        if (!document.getElementById('box-admin-panel').classList.contains('hidden')) return;
+        inpAdminPw.value = '';
+        document.getElementById('err-admin-pw').classList.add('hidden');
+        document.getElementById('box-admin-pw').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-cancel-pw').addEventListener('click', function() {
+        document.getElementById('box-admin-pw').classList.add('hidden');
+      });
+
+      document.getElementById('btn-confirm-pw').addEventListener('click', async function() {
+        if (inpAdminPw.value === '767407') {
+          document.getElementById('box-admin-pw').classList.add('hidden');
+          document.getElementById('box-admin-panel').classList.remove('hidden');
+          await pullFromCloud();
+          renderOrders();
+          renderAdminItems();
+        } else {
+          document.getElementById('err-admin-pw').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-close-admin').addEventListener('click', function() {
+        document.getElementById('box-admin-panel').classList.add('hidden');
+      });
+
+      // 競標
+      function getHigh(item) {
+        if (!item.bids || !item.bids.length) return 0;
+        var m = 0;
+        for (var i = 0; i < item.bids.length; i++) {
+          if (Number(item.bids[i].amount) > m) m = Number(item.bids[i].amount);
+        }
+        return m;
+      }
+
+      document.getElementById('btn-add-item').addEventListener('click', async function() {
+        var inp = document.getElementById('inp-new-item');
+        var name = inp.value.trim();
+        if (!name) return;
+        await pullFromCloud();
+        db.auctions.unshift({ id: String(Date.now()), name: name, stopped: false, bids: [] });
+        await saveDb();
+        inp.value = '';
+        renderAdminItems();
+        renderAuctions();
+      });
+
+      function renderAdminItems() {
+        var box = document.getElementById('list-admin-items');
+        if (!db.auctions.length) {
+          box.innerHTML = '<div style="font-size:12px;color:#a8a29e;text-align:center;padding:8px;">尚未上架競標商品</div>';
+          return;
+        }
+        box.innerHTML = '';
+        db.auctions.forEach(function(a) {
+          var row = document.createElement('div');
+          row.className = 'list-item';
+
+          var info = document.createElement('div');
+          info.innerHTML = '<b>' + esc(a.name) + '</b><div style="font-size:12px;color:#b45309;font-weight:700;">目前最高價：$' + getHigh(a) + '</div>';
+
+          var actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.alignItems = 'center';
+          actions.style.gap = '6px';
+
+          if (a.stopped) {
+            var sp = document.createElement('span');
+            sp.className = 'badge';
+            sp.style.background = '#e7e5e4';
+            sp.style.color = '#78716c';
+            sp.textContent = '已停止';
+            actions.appendChild(sp);
+          } else {
+            var btnStop = document.createElement('button');
+            btnStop.type = 'button';
+            btnStop.className = 'btn-sm';
+            btnStop.style.background = '#f59e0b';
+            btnStop.style.color = '#fff';
+            btnStop.textContent = '停止';
+            btnStop.addEventListener('click', async function() {
+              a.stopped = true;
+              await saveDb();
+              renderAdminItems();
+              renderAuctions();
+              if (curAuctionId === a.id) openDetail(a.id);
+            });
+            actions.appendChild(btnStop);
+          }
+
+          var btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-sm';
+          btnDel.style.background = '#f43f5e';
+          btnDel.style.color = '#fff';
+          btnDel.textContent = '刪除';
+          btnDel.addEventListener('click', async function() {
+            db.auctions = db.auctions.filter(function(item) { return item.id !== a.id; });
+            await saveDb();
+            renderAdminItems();
+            renderAuctions();
+            if (curAuctionId === a.id) showList();
+          });
+          actions.appendChild(btnDel);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          box.appendChild(row);
+        });
+      }
+
+      function renderAuctions() {
+        var grid = document.getElementById('grid-auctions');
+        if (!db.auctions.length) {
+          grid.innerHTML = '<div style="font-size:13px;color:#a8a29e;padding:16px;">目前沒有競標商品</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        db.auctions.forEach(function(a) {
+          var card = document.createElement('div');
+          card.className = 'auction-card';
+          card.innerHTML = '<div class="row-between"><b style="font-size:15px;">' + esc(a.name) + '</b><span class="badge">' + (a.stopped ? '已停止' : '競標中') + '</span></div>' +
+            '<div style="font-size:11px;color:#78716c;">目前最高價</div>' +
+            '<div style="font-size:19px;font-weight:900;color:#ea580c;">$' + getHigh(a) + '</div>';
+          card.addEventListener('click', function() { openDetail(a.id); });
+          grid.appendChild(card);
+        });
+      }
+
+      function openDetail(id) {
+        var item = db.auctions.filter(function(x) { return x.id === id; })[0];
+        if (!item) return;
+        curAuctionId = id;
+        var h = getHigh(item);
+
+        document.getElementById('view-auction-list').classList.add('hidden');
+        document.getElementById('view-auction-detail').classList.remove('hidden');
+        document.getElementById('det-title').textContent = item.name;
+        document.getElementById('det-high').textContent = '$' + h;
+        document.getElementById('det-status').textContent = item.stopped ? '已停止' : '競標中';
+
+        if (item.stopped) {
+          document.getElementById('row-bid-form').classList.add('hidden');
+          document.getElementById('msg-bid-stopped').classList.remove('hidden');
+          document.getElementById('det-final-high').textContent = '$' + h;
+        } else {
+          document.getElementById('row-bid-form').classList.remove('hidden');
+          document.getElementById('msg-bid-stopped').classList.add('hidden');
+        }
+
+        var list = document.getElementById('list-det-bids');
+        if (!item.bids || !item.bids.length) {
+          list.innerHTML = '<div style="font-size:12px;color:#a8a29e;text-align:center;padding:10px;">尚無出價紀錄</div>';
+        } else {
+          var sorted = item.bids.slice().sort(function(x, y) { return Number(y.amount) - Number(x.amount); });
+          list.innerHTML = sorted.map(function(b) {
+            return '<div class="list-item"><b>' + esc(b.user) + '</b><div><b style="color:#ea580c;margin-right:8px;">$' + b.amount + '</b><span style="font-size:11px;color:#a8a29e;">' + esc(b.time) + '</span></div></div>';
+          }).join('');
+        }
+      }
+
+      function showList() {
+        curAuctionId = null;
+        document.getElementById('view-auction-detail').classList.add('hidden');
+        document.getElementById('view-auction-list').classList.remove('hidden');
+        renderAuctions();
+      }
+
+      document.getElementById('btn-back-list').addEventListener('click', showList);
+
+      var inpBid = document.getElementById('inp-bid-price');
+      inpBid.addEventListener('input', function() { inpBid.value = onlyNum(inpBid.value); });
+
+      document.getElementById('btn-place-bid').addEventListener('click', async function() {
+        await pullFromCloud();
+        var item = db.auctions.filter(function(x) { return x.id === curAuctionId; })[0];
+        if (!item || item.stopped) return;
+        var amt = Number(onlyNum(inpBid.value));
+        if (!amt || amt <= 0) return;
+        if (!item.bids) item.bids = [];
+        item.bids.push({ user: curUser, amount: amt, time: nowStr() });
+        await saveDb();
+        inpBid.value = '';
+        openDetail(curAuctionId);
+        renderAuctions();
+        renderAdminItems();
+      });
+    })();
+  </script>
+</body>
+</html>
